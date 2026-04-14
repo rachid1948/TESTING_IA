@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TESTING_IA — Rapport de Projet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #1e1e2e; }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: white; padding: 40px 60px;
+      border-bottom: 4px solid #3b82f6;
+    }
+    header h1 { font-size: 2.2rem; letter-spacing: .5px; }
+    header p  { margin-top: 8px; color: #94a3b8; font-size: 1rem; }
+    .badge {
+      display:inline-block; background:#3b82f6; color:white;
+      border-radius:12px; padding:3px 12px; font-size:.78rem;
+      margin-top:12px; margin-right:6px;
+    }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+    section { margin-bottom: 48px; }
+    h2 {
+      font-size: 1.4rem; color: #1e3a5f;
+      border-left: 5px solid #3b82f6;
+      padding-left: 14px; margin-bottom: 20px;
+    }
+    h3 { font-size: 1.05rem; color: #334155; margin: 18px 0 10px; }
+
+    /* ── CARDS ── */
+    .card {
+      background: white; border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      padding: 24px; margin-bottom: 16px;
+    }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 16px; }
+
+    /* ── AGENT CARDS ── */
+    .agent-card {
+      background: white; border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      padding: 20px; border-top: 4px solid #3b82f6;
+    }
+    .agent-card.green  { border-top-color: #22c55e; }
+    .agent-card.orange { border-top-color: #f97316; }
+    .agent-card.purple { border-top-color: #a855f7; }
+    .agent-card.blue   { border-top-color: #3b82f6; }
+    .agent-card h4 { font-size: 1rem; margin-bottom: 8px; }
+    .agent-card p  { font-size: .85rem; color: #64748b; line-height: 1.5; }
+    .agent-badge {
+      display:inline-block; border-radius:6px; padding:2px 8px;
+      font-size:.72rem; font-weight:600; margin-top:10px; color:white;
+    }
+    .bg-blue   { background:#3b82f6; } .bg-green  { background:#22c55e; }
+    .bg-orange { background:#f97316; } .bg-purple { background:#a855f7; }
+
+    /* ── FILE TREE ── */
+    .tree { background:#1e2030; color:#cdd6f4; border-radius:10px; padding:24px; font-family:monospace; font-size:.88rem; line-height:1.9; }
+    .tree .folder { color:#89b4fa; font-weight:bold; }
+    .tree .agent  { color:#a6e3a1; }
+    .tree .skill  { color:#f9e2af; }
+    .tree .data   { color:#89dceb; }
+    .tree .config { color:#cba6f7; }
+    .tree .indent1 { padding-left:20px; }
+    .tree .indent2 { padding-left:40px; }
+    .tree .indent3 { padding-left:60px; }
+
+    /* ── WORKFLOW ── */
+    .flow {
+      display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+      padding:20px; background:white; border-radius:10px;
+      box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:16px;
+    }
+    .flow-box {
+      background:#eff6ff; border:2px solid #3b82f6; border-radius:8px;
+      padding:10px 16px; font-size:.85rem; font-weight:600; color:#1e3a5f;
+      text-align:center; min-width:120px;
+    }
+    .flow-box.green  { background:#f0fdf4; border-color:#22c55e; color:#14532d; }
+    .flow-box.orange { background:#fff7ed; border-color:#f97316; color:#7c2d12; }
+    .flow-box.purple { background:#faf5ff; border-color:#a855f7; color:#581c87; }
+    .arrow { font-size:1.4rem; color:#94a3b8; }
+
+    /* ── CODE BLOCKS ── */
+    .code {
+      background:#1e2030; color:#cdd6f4; border-radius:8px;
+      padding:16px 20px; font-family:monospace; font-size:.83rem;
+      line-height:1.7; overflow-x:auto; margin-top:8px;
+    }
+    .code .kw  { color:#cba6f7; } /* keyword/instruction */
+    .code .str { color:#a6e3a1; } /* string */
+    .code .cmt { color:#585b70; } /* comment */
+    .code .hl  { color:#f9e2af; } /* highlight */
+
+    /* ── TABLE ── */
+    table { width:100%; border-collapse:collapse; font-size:.85rem; }
+    th { background:#1e3a5f; color:white; padding:10px 14px; text-align:left; }
+    td { padding:9px 14px; border-bottom:1px solid #e2e8f0; }
+    tr:nth-child(even) td { background:#f8fafc; }
+    .ok  { color:#16a34a; font-weight:700; }
+    .nok { color:#dc2626; font-weight:700; }
+
+    /* ── STEP NUMBERS ── */
+    .steps { counter-reset:step; }
+    .step { display:flex; gap:16px; margin-bottom:18px; align-items:flex-start; }
+    .step::before {
+      counter-increment:step;
+      content:counter(step);
+      background:#3b82f6; color:white; border-radius:50%;
+      width:30px; height:30px; min-width:30px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:.85rem; margin-top:2px;
+    }
+    .step-body { flex:1; }
+    .step-body p { font-size:.9rem; color:#475569; line-height:1.6; margin-top:4px; }
+
+    /* ── TIP BOX ── */
+    .tip {
+      background:#eff6ff; border-left:4px solid #3b82f6;
+      border-radius:6px; padding:14px 18px;
+      font-size:.87rem; color:#1e3a5f; margin-top:12px; line-height:1.6;
+    }
+    .warn {
+      background:#fff7ed; border-left:4px solid #f97316;
+      border-radius:6px; padding:14px 18px;
+      font-size:.87rem; color:#7c2d12; margin-top:12px; line-height:1.6;
+    }
+
+    footer {
+      text-align:center; padding:28px; color:#94a3b8;
+      font-size:.82rem; border-top:1px solid #e2e8f0; margin-top:20px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🤖 TESTING_IA — Documentation du Projet</h1>
+  <p>Architecture IA de génération de JDD et d'automatisation de tests</p>
+  <span class="badge">GitHub Copilot Agents</span>
+  <span class="badge">Robot Framework</span>
+  <span class="badge">Selenium</span>
+  <span class="badge">JDD Generator</span>
+</header>
+
+<div class="container">
+
+  <!-- ═══════════════════════════════════════════
+       1. STRUCTURE DU PROJET
+  ════════════════════════════════════════════ -->
+  <section id="structure">
+    <h2>1. Structure du Projet</h2>
+    <div class="tree">
+      <div><span class="folder">📁 TESTING_IA/</span></div>
+      <div class="indent1"><span class="folder">📁 .github/</span> <span style="color:#585b70">— Configuration GitHub Copilot</span></div>
+      <div class="indent2"><span class="folder">📁 agents/</span> <span style="color:#585b70">— Agents IA spécialisés</span></div>
+      <div class="indent3"><span class="agent">🤖 testeur.agent.md</span> <span style="color:#585b70">— Orchestrateur (délégation pure)</span></div>
+      <div class="indent3"><span class="agent">🤖 generate_data.agent.md</span> <span style="color:#585b70">— Générer JDD depuis règles métier</span></div>
+      <div class="indent3"><span class="agent">🤖 Robot_framework.agent.md</span> <span style="color:#585b70">— Tests .robot / SeleniumLibrary</span></div>
+      <div class="indent3"><span class="agent">🤖 Selenium.agent.md</span> <span style="color:#585b70">— Scripts Python/Java + POM</span></div>
+      <div class="indent2"><span class="folder">📁 skills/</span> <span style="color:#585b70">— Base de connaissances officielle</span></div>
+      <div class="indent3"><span class="skill">📚 selenium-best-practices/SKILL.md</span></div>
+      <div class="indent3"><span class="skill">📚 robot-framework-best-practices/SKILL.md</span></div>
+      <div class="indent1"><span class="folder">📁 test-data/</span> <span style="color:#585b70">— Jeux de données générés</span></div>
+      <div class="indent2"><span class="data">📄 jeu-de-donnees-test.csv</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       2. AGENTS DISPONIBLES
+  ════════════════════════════════════════════ -->
+  <section id="agents">
+    <h2>2. Agents IA Disponibles</h2>
+    <div class="card-grid">
+
+      <div class="agent-card blue">
+        <h4>🎯 testeur</h4>
+        <p>Agent orchestrateur. Analyse le prompt et délègue automatiquement vers le bon agent spécialisé. Ne génère aucun code.</p>
+        <span class="agent-badge bg-blue">Orchestrateur</span>
+      </div>
+
+      <div class="agent-card purple">
+        <h4>📊 generate_data</h4>
+        <p>Génère un jeu de données de test complet (cas valides, invalides, limites) à partir de règles de gestion. Produit un tableau et un fichier CSV.</p>
+        <span class="agent-badge bg-purple">JDD Generator</span>
+      </div>
+
+      <div class="agent-card green">
+        <h4>🤖 Robot_framework</h4>
+        <p>Écrit, audite et débogue des tests Robot Framework avec SeleniumLibrary. Applique le User Guide RF v7 et les bonnes pratiques officielles.</p>
+        <span class="agent-badge bg-green">RF Expert</span>
+      </div>
+
+      <div class="agent-card orange">
+        <h4>🐍 Selenium</h4>
+        <p>Crée des scripts Python/Java avec le pattern Page Object Model. Applique les bonnes pratiques officielles de selenium.dev.</p>
+        <span class="agent-badge bg-orange">Selenium Expert</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       3. FLUX DE DÉLÉGATION
+  ════════════════════════════════════════════ -->
+  <section id="workflow">
+    <h2>3. Flux de Délégation — Agent testeur</h2>
+
+    <div class="flow">
+      <div class="flow-box">👤 Utilisateur<br/><small>prompt</small></div>
+      <div class="arrow">→</div>
+      <div class="flow-box">🎯 testeur<br/><small>analyse le prompt</small></div>
+      <div class="arrow">→</div>
+      <div class="flow-box purple">📊 generate_data<br/><small>JDD / règles métier</small></div>
+    </div>
+
+    <div class="flow">
+      <div class="flow-box" style="visibility:hidden">placeholder</div>
+      <div class="arrow" style="visibility:hidden">→</div>
+      <div class="flow-box" style="visibility:hidden">placeholder</div>
+      <div class="arrow">→</div>
+      <div class="flow-box green">🤖 Robot_framework<br/><small>.robot / BDD / keyword</small></div>
+    </div>
+
+    <div class="flow">
+      <div class="flow-box" style="visibility:hidden">placeholder</div>
+      <div class="arrow" style="visibility:hidden">→</div>
+      <div class="flow-box" style="visibility:hidden">placeholder</div>
+      <div class="arrow">→</div>
+      <div class="flow-box orange">🐍 Selenium<br/><small>Python / POM / pytest</small></div>
+    </div>
+
+    <div class="tip">
+      💡 <strong>Règle de routage :</strong> si le prompt contient <em>JDD / règles de gestion / cas valides</em> → <code>generate_data</code> &nbsp;|&nbsp;
+      <em>Robot Framework / .robot / BDD</em> → <code>Robot_framework</code> &nbsp;|&nbsp;
+      <em>Selenium / Python / POM</em> → <code>Selenium</code>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       4. UTILISATION — GÉNÉRER UN JDD
+  ════════════════════════════════════════════ -->
+  <section id="utilisation-jdd">
+    <h2>4. Comment Générer un Jeu de Données de Test (JDD)</h2>
+
+    <div class="card steps">
+
+      <div class="step">
+        <div class="step-body">
+          <strong>Ouvrir GitHub Copilot Chat dans VS Code</strong>
+          <p>Raccourci : <code>Ctrl + Shift + I</code> ou cliquer sur l'icône Copilot dans la barre latérale.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-body">
+          <strong>Sélectionner l'agent <code>generate_data</code> ou <code>testeur</code></strong>
+          <p>Dans le champ de chat, cliquer sur le sélecteur d'agent en haut et choisir <strong>generate_data</strong> (ou laisser <strong>testeur</strong> qui délégue automatiquement).</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-body">
+          <strong>Rédiger votre prompt avec les règles de gestion</strong>
+          <p>Décrire chaque champ avec ses contraintes (type, obligatoire, longueur min/max, format, dépendances).</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-body">
+          <strong>L'agent génère le tableau + le fichier CSV</strong>
+          <p>Le fichier est créé automatiquement dans <code>test-data/jeu-de-donnees-&lt;nom&gt;.csv</code>.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <h3>Exemple de prompt</h3>
+    <div class="code">
+<span class="cmt">// Prompt à envoyer à l'agent generate_data :</span>
+
+<span class="kw">Génère un JDD complet pour un formulaire d'inscription avec les règles suivantes :</span>
+
+<span class="hl">1. Username :</span> <span class="str">obligatoire, min 5 chars, max 15 chars</span>
+<span class="hl">2. Email :</span>    <span class="str">obligatoire, doit contenir "@"</span>
+<span class="hl">3. Password :</span> <span class="str">obligatoire, min 5 chars, max 15 chars,</span>
+                  <span class="str">doit contenir 1 majuscule, 1 minuscule, 1 chiffre</span>
+<span class="hl">4. Confirm Password :</span> <span class="str">obligatoire, strictement identique au Password</span>
+
+<span class="kw">Inclure cas valides, invalides (one fault at a time) et cas limites.</span>
+<span class="kw">Produire un fichier CSV dans test-data/.</span>
+    </div>
+
+    <h3>Résultat produit par l'agent</h3>
+    <div class="card" style="padding:16px;">
+      <table>
+        <thead>
+          <tr>
+            <th>TC_ID</th><th>Catégorie</th><th>Valeur Username</th><th>Résultat</th><th>Raison</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>TC_U_L01</td><td>Limite</td><td><code>Alic</code> (4 chars)</td><td class="nok">❌ Refusé</td><td>min−1 — borne basse invalide</td></tr>
+          <tr><td>TC_U_L02</td><td>Limite</td><td><code>Alice</code> (5 chars)</td><td class="ok">✅ Accepté</td><td>min exact — borne basse valide</td></tr>
+          <tr><td>TC_U_V02</td><td>Valide</td><td><code>UserTest9</code> (9 chars)</td><td class="ok">✅ Accepté</td><td>valeur médiane</td></tr>
+          <tr><td>TC_U_L03</td><td>Limite</td><td><code>MaxUser12345678</code> (15 chars)</td><td class="ok">✅ Accepté</td><td>max exact — borne haute valide</td></tr>
+          <tr><td>TC_U_L04</td><td>Limite</td><td><code>MaxUser123456789</code> (16 chars)</td><td class="nok">❌ Refusé</td><td>max+1 — borne haute invalide</td></tr>
+          <tr><td>TC_U_I01</td><td>Invalide</td><td><em>(vide)</em></td><td class="nok">❌ Refusé</td><td>champ obligatoire manquant</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       5. UTILISATION — SCRIPTS D'AUTOMATISATION
+  ════════════════════════════════════════════ -->
+  <section id="utilisation-auto">
+    <h2>5. Comment Créer des Scripts d'Automatisation</h2>
+
+    <div class="card-grid">
+
+      <!-- Robot Framework -->
+      <div class="card">
+        <h3 style="color:#22c55e;">🤖 Robot Framework</h3>
+        <div class="code" style="margin-bottom:12px;">
+<span class="cmt">// Prompt à envoyer à l'agent Robot_framework :</span>
+
+<span class="str">"Crée un test Robot Framework pour la page login</span>
+<span class="str"> de SauceDemo avec SeleniumLibrary.</span>
+<span class="str"> Inclure un fichier resource et les teardowns."</span>
+        </div>
+        <p style="font-size:.83rem;color:#64748b;">L'agent génère :</p>
+        <ul style="font-size:.83rem;color:#475569;margin-top:6px;padding-left:18px;line-height:1.8;">
+          <li><code>tests/login.robot</code></li>
+          <li><code>resources/login.resource</code></li>
+          <li>Variables, Keywords, Suite Setup/Teardown</li>
+        </ul>
+      </div>
+
+      <!-- Selenium -->
+      <div class="card">
+        <h3 style="color:#f97316;">🐍 Selenium (Python + POM)</h3>
+        <div class="code" style="margin-bottom:12px;">
+<span class="cmt">// Prompt à envoyer à l'agent Selenium :</span>
+
+<span class="str">"Crée un Page Object Model pour la page login</span>
+<span class="str"> de SauceDemo avec pytest et WebDriverWait.</span>
+<span class="str"> Inclure conftest.py et un test complet."</span>
+        </div>
+        <p style="font-size:.83rem;color:#64748b;">L'agent génère :</p>
+        <ul style="font-size:.83rem;color:#475569;margin-top:6px;padding-left:18px;line-height:1.8;">
+          <li><code>pages/login_page.py</code></li>
+          <li><code>tests/test_login.py</code></li>
+          <li><code>conftest.py</code> (fixtures WebDriver)</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <h3>Template Robot Framework produit par l'agent</h3>
+    <div class="code">
+<span class="cmt">*** Settings ***</span>
+<span class="kw">Library</span>         <span class="str">SeleniumLibrary</span>
+<span class="kw">Resource</span>         <span class="str">../resources/login.resource</span>
+<span class="kw">Suite Teardown</span>   <span class="str">Close All Browsers</span>
+
+<span class="cmt">*** Test Cases ***</span>
+<span class="hl">Login Valide Avec Credentials Corrects</span>
+    <span class="str">[Tags]</span>    smoke    login
+    <span class="kw">Open Browser</span>    <span class="str">${URL}</span>    <span class="str">chrome</span>
+    <span class="kw">Login As</span>        <span class="str">standard_user</span>    <span class="str">secret_sauce</span>
+    <span class="kw">Page Should Contain Element</span>    <span class="str">${INVENTORY_HEADER}</span>
+
+<span class="hl">Login Invalide Avec Mauvais Password</span>
+    <span class="str">[Tags]</span>    negative    login
+    <span class="kw">Open Browser</span>    <span class="str">${URL}</span>    <span class="str">chrome</span>
+    <span class="kw">Login As</span>        <span class="str">standard_user</span>    <span class="str">wrong_pass</span>
+    <span class="kw">Error Message Should Be Visible</span>
+    </div>
+
+    <h3>Template Selenium POM produit par l'agent</h3>
+    <div class="code">
+<span class="kw">from</span> selenium.webdriver.common.by <span class="kw">import</span> By
+<span class="kw">from</span> selenium.webdriver.support.ui <span class="kw">import</span> WebDriverWait
+<span class="kw">from</span> selenium.webdriver.support <span class="kw">import</span> expected_conditions <span class="kw">as</span> EC
+
+<span class="kw">class</span> <span class="hl">LoginPage</span>:
+    <span class="hl">USERNAME_INPUT</span> = (By.ID, <span class="str">"user-name"</span>)
+    <span class="hl">PASSWORD_INPUT</span> = (By.ID, <span class="str">"password"</span>)
+    <span class="hl">LOGIN_BUTTON</span>   = (By.ID, <span class="str">"login-button"</span>)
+    <span class="hl">ERROR_MSG</span>      = (By.CSS_SELECTOR, <span class="str">"[data-test='error']"</span>)
+
+    <span class="kw">def</span> <span class="hl">__init__</span>(self, driver):
+        self.driver = driver
+        self.wait = WebDriverWait(driver, <span class="str">10</span>)
+
+    <span class="kw">def</span> <span class="hl">login</span>(self, username, password):
+        self.wait.until(EC.visibility_of_element_located(self.USERNAME_INPUT)).send_keys(username)
+        self.driver.find_element(*self.PASSWORD_INPUT).send_keys(password)
+        self.driver.find_element(*self.LOGIN_BUTTON).click()
+        <span class="kw">return</span> self
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       6. BASE DE CONNAISSANCES (SKILLS)
+  ════════════════════════════════════════════ -->
+  <section id="skills">
+    <h2>6. Base de Connaissances — Skills</h2>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>📚 selenium-best-practices</h3>
+        <p style="font-size:.85rem;color:#64748b;margin-top:8px;">Source : <strong>selenium.dev</strong> (officiel)</p>
+        <ul style="font-size:.83rem;color:#475569;margin-top:10px;padding-left:18px;line-height:1.9;">
+          <li>Pattern Page Object Model</li>
+          <li>Priorité des localisateurs (id &gt; css &gt; xpath)</li>
+          <li>Pratiques encouragées / déconseillées</li>
+          <li>Gestion des waits (WebDriverWait vs sleep)</li>
+        </ul>
+        <div class="tip" style="margin-top:12px;">
+          📄 <code>.github/skills/selenium-best-practices/SKILL.md</code>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📚 robot-framework-best-practices</h3>
+        <p style="font-size:.85rem;color:#64748b;margin-top:8px;">Source : <strong>robotframework.org</strong> User Guide v7.4.2</p>
+        <ul style="font-size:.83rem;color:#475569;margin-top:10px;padding-left:18px;line-height:1.9;">
+          <li>Style guide (indentation 4 espaces, nommage)</li>
+          <li>Test styles : keyword-driven, BDD, data-driven</li>
+          <li>Fichiers .robot vs .resource</li>
+          <li>Outils : Robocop (linter), Robotidy (formatter)</li>
+        </ul>
+        <div class="tip" style="margin-top:12px;">
+          📄 <code>.github/skills/robot-framework-best-practices/SKILL.md</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       7. RÉSUMÉ DES COMMANDES
+  ════════════════════════════════════════════ -->
+  <section id="commandes">
+    <h2>7. Résumé des Prompts Clés</h2>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Objectif</th><th>Agent à utiliser</th><th>Exemple de prompt</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Générer un JDD</td>
+            <td><code>generate_data</code></td>
+            <td>"Génère un JDD pour un formulaire avec username (5-15 chars), email (@), password (maj+min+chiffre)"</td>
+          </tr>
+          <tr>
+            <td>Créer un test RF</td>
+            <td><code>Robot_framework</code></td>
+            <td>"Crée un test Robot Framework pour la page login de SauceDemo"</td>
+          </tr>
+          <tr>
+            <td>Créer un POM Selenium</td>
+            <td><code>Selenium</code></td>
+            <td>"Crée un Page Object Model pour la page checkout avec pytest"</td>
+          </tr>
+          <tr>
+            <td>Auditer un fichier .robot</td>
+            <td><code>Robot_framework</code></td>
+            <td>"Audite mon fichier login.robot et applique le style guide officiel"</td>
+          </tr>
+          <tr>
+            <td>Déboguer un test flaky</td>
+            <td><code>Selenium</code></td>
+            <td>"Mon test échoue de façon aléatoire sur le bouton Add to Cart"</td>
+          </tr>
+          <tr>
+            <td>Délégation automatique</td>
+            <td><code>testeur</code></td>
+            <td>N'importe quel prompt — l'agent choisit lui-même le bon sous-agent</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      ⚠️ <strong>Important :</strong> L'agent <code>testeur</code> ne génère aucun code. Il analyse le prompt et transfère intégralement la demande à l'agent spécialisé approprié.
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  TESTING_IA — Rapport généré le 14 avril 2026 &nbsp;|&nbsp; GitHub Copilot Agents &nbsp;|&nbsp; Robot Framework v7 &nbsp;|&nbsp; Selenium
+</footer>
+
+</body>
+</html>

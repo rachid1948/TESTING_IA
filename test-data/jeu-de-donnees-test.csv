@@ -1,0 +1,11 @@
+﻿TC_ID;Section;Categorie;Username;Email;Password;Confirm_Password;Resultat_Attendu;Raison
+TC_U_V01;Username;Valide;Alice;alice@test.com;Alice123;Alice123;Accepté;Username valide (5 chars - exactement au minimum)
+TC_U_I01;Username;Invalide;;alice@test.com;Alice123;Alice123;Refusé;Username vide - champ obligatoire manquant
+TC_U_L01;Username;Limite;Alic;alice@test.com;Alice123;Alice123;Refusé;Username 4 chars - borne basse invalide (min-1)
+TC_E_V01;Email;Valide;Alice123;alice@test.com;Alice123;Alice123;Accepté;Email standard avec @
+TC_E_I01;Email;Invalide;Alice123;;Alice123;Alice123;Refusé;Email vide - champ obligatoire manquant
+TC_P_V01;Password;Valide;Alice123;alice@test.com;Pass1;Pass1;Accepté;Password 5 chars min avec maj + min + chiffre
+TC_P_I01;Password;Invalide;Alice123;alice@test.com;alice1;alice1;Refusé;Password sans majuscule - règle de complexité violée
+TC_CP_V01;ConfirmPassword;Valide;Alice123;alice@test.com;Alice123;Alice123;Accepté;Confirm Password identique au Password
+TC_CP_I01;ConfirmPassword;Invalide;Alice123;alice@test.com;Alice123;alice123;Refusé;Confirm Password - casse différente - pas strictement identique
+TC_COMB_01;Combiné;Valide;Alice123;alice@test.com;Alice123;Alice123;Accepté;Scénario nominal - tous les champs valides
